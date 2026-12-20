@@ -209,15 +209,16 @@ Spearman ρ between mean age at death and the mean increase in YLL per death:
 
 ## A literally common open interval
 
-The GBD 2023 reference is common at every age below 95 years; for the open interval the four
-sub-interval values are averaged with each country-year's distribution of all-cause deaths above
-95. {RK['open_share_deaths_pct']}% of C70 to C72 deaths fall in that interval, and the
-country-year values span {RK['e_open_countryyear_lo']:.3f} to {RK['e_open_countryyear_hi']:.3f}
-years. Replacing them with one fixed value for every country-year, either the schedule at exact
-age 97.5 years ({RK['e_open_fixed']:.3f}) or the pooled death-weighted mean
-({RK['e_open_pooled']:.3f}), changes YLL per death by at most {RK['ypd_maxabs_diff_fixed']} years
-and the age-standardised rate by at most {RK['asyr_maxabs_diff_fixed']:.2f} per 100 000. Country
-ordering identical under both: {RK['rank_identical_fixed'] and RK['rank_identical_pooled']}.
+From version 1.6.0 the GBD 2023 reference is literally common: deaths in the open interval
+(95 years and over) receive the schedule's value at exact age 97.5 years ({RK['e_open_fixed']:.3f})
+in every country-year. {RK['open_share_deaths_pct']}% of C70 to C72 deaths fall in that interval.
+Up to version 1.5.0 the four sub-interval values were averaged with each country-year's
+distribution of all-cause deaths above 95, giving values of {RK['e_open_countryyear_lo']:.3f} to
+{RK['e_open_countryyear_hi']:.3f} years; that weighting, and a pooled death-weighted mean
+({RK['e_open_pooled']:.3f}), are now sensitivity analyses. They change YLL per death by at most
+{RK['ypd_maxabs_diff_fixed']} years and the age-standardised rate by at most
+{RK['asyr_maxabs_diff_fixed']:.2f} per 100 000; pairwise orderings that differ between the fixed and
+the country-year weighting: {RK['pairs_reordered_fixed_vs_countryyear']}.
 
 ## Secondary analysis: life expectancy and lifespan variation
 

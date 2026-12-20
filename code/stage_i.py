@@ -1,3 +1,8 @@
+"""Stage I. Age-standardised YLL rates under the official GBD 2023 theoretical minimum risk life
+table. From version 1.6.0 the open interval (95+) takes one fixed value for every country-year,
+engine.gbd_open_value(); the country-year weighting used up to version 1.5.0 is a sensitivity
+analysis in stage_q.py.
+"""
 import pandas as pd, numpy as np, json
 from engine import *
 O=pd.read_csv("gbd/tmrlt_gbd2023.csv")
@@ -46,7 +51,7 @@ for (geo,yr),s in M.groupby(["geo","Year"]):
     s=s.sort_values("ord"); d=np.nan_to_num(s.deaths.values); ax=s.ax.values; expo=s.expo.values
     eo=np.empty(21)
     eo[:20]=e_star(STARTS+np.clip(ax[:20]/WID,0,1)*WID)
-    eo[20]=float((OW[(geo,yr)]*SUB_E).sum())
+    eo[20]=gbd_open_value(e_star,OW[(geo,yr)])
     rows.append({"geo":geo,"year":yr,"deaths":d.sum(),"expo":float(expo.sum()),
        "ypd_off":float((d*eo).sum()/d.sum()),
        "asyr_off":float((np.divide(d*eo,expo,out=np.zeros_like(d),where=expo>0)*ESP).sum()*1e5)})

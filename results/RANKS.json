@@ -66,5 +66,15 @@
  "rho_fixed": 0.858,
  "tau_fixed": 0.661,
  "rho_vs_countryyear_fixed": 1.0,
- "rank_identical_fixed": true
+ "rank_identical_fixed": true,
+ "off_pct_mean_countryyear": 35.3,
+ "off_pct_lo_countryyear": 23.1,
+ "off_pct_hi_countryyear": 57.8,
+ "rank_shift_ge2_countryyear": 17,
+ "rank_max_shift_countryyear": 12,
+ "rho_countryyear": 0.858,
+ "tau_countryyear": 0.661,
+ "pairs_reordered_fixed_vs_countryyear": 0,
+ "primary_open_rule": "fixed",
+ "primary_matches_fixed_maxabs": 5.684341886080802e-14
 }

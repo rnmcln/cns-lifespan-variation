@@ -1,4 +1,9 @@
-import pandas as pd, numpy as np, json, requests, time
+"""Stage J. The national-versus-GBD comparison for nine causes. Run with --frozen to read the
+Eurostat age-specific deaths released with version 1.5.0 (frozen/eurostat_cause_age_deaths.csv)
+in place of a new retrieval; the open interval of the GBD 2023 reference follows
+engine.OPEN_RULE.
+"""
+import pandas as pd, numpy as np, json, requests, time, sys
 from engine import *
 BASE="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_cd_aro"
 AGES=["Y_LT1","Y1-4"]+[f"Y{a}-{a+4}" for a in range(5,95,5)]+["Y_GE95"]
@@ -54,10 +59,20 @@ frame=frame[(frame.sex=="T")&(frame.year.between(2012,2018))][["geo","year"]].re
 MID=np.array([0.5,3.0]+[a+2.5 for a in range(5,95,5)]+[97.5])
 
 out=[]; CTY=[]; AGE=[]
+# --frozen: read the Eurostat age-specific deaths released with version 1.5.0
+# (frozen/eurostat_cause_age_deaths.csv, the country-years that passed the reconciliation rule)
+# instead of a new retrieval, so that a rerun is not affected by later Eurostat revisions.
+FROZEN = "--frozen" in sys.argv
+if FROZEN:
+    FZ = pd.read_csv("frozen/eurostat_cause_age_deaths.csv", dtype={"age": str})
 for icd,name in CAUSES:
-    A=pull(icd,AGES); A["k"]=A.age.map(AMAP); A=A[A.k.notna()]
-    T=pull(icd,["TOTAL"]).rename(columns={"deaths":"tot"})[["geo","Year","tot"]]
-    time.sleep(0.4)
+    if FROZEN:
+        A = FZ[FZ.icd == icd].rename(columns={"year": "Year", "age": "k"})[["geo", "Year", "k", "deaths"]]
+        T = A.groupby(["geo", "Year"], as_index=False).deaths.sum().rename(columns={"deaths": "tot"})
+    else:
+        A=pull(icd,AGES); A["k"]=A.age.map(AMAP); A=A[A.k.notna()]
+        T=pull(icd,["TOTAL"]).rename(columns={"deaths":"tot"})[["geo","Year","tot"]]
+        time.sleep(0.4)
     M=H.merge(A[["geo","Year","k","deaths"]],on=["geo","Year","k"],how="left").merge(frame,on=["geo","Year"])
     recs=[]
     for (geo,yr),s in M.groupby(["geo","Year"]):
@@ -70,7 +85,7 @@ for icd,name in CAUSES:
         ax=s.ax.values
         lt=build_lt(s.mx.values,ax); e_nat=e_within(lt["ex"],ax)
         eo=np.empty(21); eo[:20]=e_star(STARTS+np.clip(ax[:20]/WID,0,1)*WID)
-        eo[20]=float((OW[(geo,yr)]*SUB_E).sum())
+        eo[20]=gbd_open_value(e_star,OW[(geo,yr)])
         expo=s.expo.values
         w=np.divide(ESP*1e5,expo,out=np.zeros_like(expo,dtype=float),where=expo>0)
         recs.append((geo,yr,d.sum(),(d*e_nat).sum(),(d*eo).sum(),float(np.average(MID,weights=d)),

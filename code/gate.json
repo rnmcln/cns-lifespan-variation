@@ -45,7 +45,7 @@
    "timeout": 900
   },
   {
-   "cmd": "python3 stage_j.py",
+   "cmd": "python3 stage_j.py --frozen",
    "timeout": 1200
   },
   {

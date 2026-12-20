@@ -3,6 +3,23 @@ import numpy as np, pandas as pd
 KEYS = ["0","1-4"]+[f"{a}-{a+4}" for a in range(5,95,5)]+["95+"]
 N    = np.array([1.,4.]+[5.]*18+[np.nan])
 MID  = np.array([0.5,3.0]+[a+2.5 for a in range(5,95,5)]+[np.nan])   # 95+ handled separately
+# Remaining expectancy assigned to deaths in the open interval (95 years and over) under the
+# GBD 2023 reference. Version 1.6.0 makes the reference literally common across countries:
+#   "fixed"        one value for every country-year, the schedule at 97.5 years (primary);
+#   "countryyear"  the schedule at 97.5, 102.5, 107.5 and 110 years weighted by each
+#                  country-year's all-cause deaths in those intervals (primary up to v1.5.0,
+#                  now a sensitivity analysis in stage_q.py).
+OPEN_RULE = "fixed"
+OPEN_SUB_AGES = np.array([97.5, 102.5, 107.5, 110.0])
+
+
+def gbd_open_value(e_star, weights=None, rule=None):
+    rule = rule or OPEN_RULE
+    if rule == "fixed":
+        return float(e_star(97.5))
+    return float((np.asarray(weights) * e_star(OPEN_SUB_AGES)).sum())
+
+
 ESP  = np.array([1000,4000,5500,5500,5500,6000,6000,6500,7000,7000,7000,7000,6500,6000,
                  5500,5000,4000,2500,1500,800,200],float); ESP = ESP/ESP.sum()
 

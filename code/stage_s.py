@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from engine import ESP, KEYS, build_lt, e_within  # noqa: F401
+from engine import ESP, KEYS, build_lt, e_within, gbd_open_value  # noqa: F401
 
 SEED = 20260803
 NREP = 2000
@@ -181,7 +181,7 @@ for geo, z in M.groupby("geo"):
         e_nat = e_within(build_lt(s.mx.values, ax)["ex"], ax)
         eo = np.empty(21)
         eo[:20] = e_star(STARTS + np.clip(ax[:20] / WID, 0, 1) * WID)
-        eo[20] = float((OW[(geo, yr)] * SUB_E).sum())
+        eo[20] = gbd_open_value(e_star, OW[(geo, yr)])
         w = np.divide(ESP * 1e5, expo, out=np.zeros_like(expo, dtype=float), where=expo > 0)
         ds.append(d)
         wn.append(e_nat * w)

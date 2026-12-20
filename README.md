@@ -1,4 +1,4 @@
-# How reference life tables shape comparisons of premature mortality from malignant CNS tumours across Europe
+# Reference life table choice alters cross-national comparisons of premature mortality: malignant central nervous system neoplasms and eight other causes in Europe
 
 Analysis code and derived data for a study of how the choice between national and common
 reference life tables changes age-standardised years-of-life-lost rates and country comparisons
@@ -69,11 +69,14 @@ pip install -r requirements.txt
 mkdir work && cd work
 cp ../code/*.py .
 cp -r ../data/gbd gbd
+cp -r ../data/frozen frozen
 cp ../data/derived/hmd_vintages.csv .
 printf 'HMD_USER=you@example.org\nHMD_PASS=...\n' > .hmdenv
 
 python3 fetch_hmd.py          # retrieves the 140 Human Mortality Database files into raw/
-for s in a b c d e f g h i j k m p q r s; do python3 stage_$s.py; done
+for s in a b c d e f g h i; do python3 stage_$s.py; done
+python3 stage_j.py --frozen   # Eurostat cause extract as released (data/frozen/); omit --frozen to re-retrieve
+for s in k m p q r s; do python3 stage_$s.py; done
 python3 results_json.py
 python3 stage_n.py
 python3 figs2.py
@@ -95,12 +98,34 @@ redistributable, so `hmd_all.csv` is absent and every stage that reads it requir
 shipped files alone; `b`, `c`, `e`, `f`, `g`, `h`, `i`, `j`, `m`, `p`, `q` and `s` need the raw series,
 and `results_json.py` reads `decomposition.csv`, which stage `e` writes from them.
 
+### Version 1.6.0 (20 December 2026)
+
+The GBD 2023 reference is now literally common across countries: deaths in the open interval
+(95 years and over) receive the schedule's value at exact age 97.5 years in every country-year
+(`engine.OPEN_RULE = "fixed"`, used by stages `i`, `j` and `s`). Up to version 1.5.0 this value
+was weighted by each country-year's all-cause deaths above 95; that weighting is retained as a
+sensitivity analysis in stage `q`. The change alters age-standardised rates by at most 0.01 per
+100 000 for C70 to C72 and leaves every pairwise country ordering unchanged; for the comparison
+causes with deaths concentrated at old ages the median change in rate moves by up to 0.4
+percentage points. Stage `j` gained a `--frozen` option that reads the Eurostat age-specific
+deaths released with version 1.5.0 (`data/frozen/eurostat_cause_age_deaths.csv`), so that the
+rerun is not affected by later Eurostat revisions. Figures were redrawn (monospace type, Nord
+colours, direct labels); Figure 1 is now a scatter of national against common-reference rates and
+Figure 3 shows the magnitude and the comparative sensitivity of the nine causes side by side.
+
+The 1.6.0 outputs were produced from the 140 raw series (SHA-256 digests matching the manifest)
+and the released Eurostat extracts (`eurostat_full.csv`, `data/frozen/`). Before the change,
+stages `b`, `e`, `i`, `j --frozen`, `q`, `s`, `results_json.py`, `stage_n.py` and
+`make_summary.py` reproduced every committed 1.5.0 output exactly. Stages `a` and `c` retrieve
+from the live Eurostat API and were not rerun.
+
+### Earlier runs
+
 On 26 November 2026 the full pipeline was run twice from a clean working directory containing
 only the code, the GBD extracts, `hmd_vintages.csv` and the 140 raw series, whose SHA-256 digests
 matched the manifest. Stages `a` and `j` retrieved the Eurostat extracts from the live API. Both runs
 completed, produced all 50 declared outputs, gave identical outputs, and matched the committed
-versions byte for byte. Figure output depends on the fonts installed (Arial, or a
-metric-compatible substitute such as Liberation Sans).
+versions byte for byte. Figure output depends on the fonts installed (from version 1.6.0, DejaVu Sans Mono).
 
 ## Data sources and licensing
 

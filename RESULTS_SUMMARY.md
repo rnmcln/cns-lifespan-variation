@@ -144,12 +144,12 @@ log(national rate).
 | Perinatal conditions | 1.1 | 11.1 | 0.985 | 3.4 | 1.8 to 5.5 | 0 | 0.286 | 0.035 | 0.12 |
 | Transport accidents | 49.9 | 22.7 | 0.992 | 2.2 | 1.5 to 4.3 | 2 | 0.397 | 0.057 | 0.14 |
 | Intentional self-harm | 54.2 | 26.1 | 0.978 | 4.9 | 3.7 to 6.2 | 4 | 0.385 | 0.068 | 0.18 |
-| Chronic liver disease | 63.7 | 33.9 | 0.987 | 2.8 | 1.5 to 3.7 | 1 | 0.582 | 0.063 | 0.11 |
+| Chronic liver disease | 63.7 | 33.9 | 0.987 | 2.8 | 1.8 to 3.7 | 1 | 0.582 | 0.063 | 0.11 |
 | Malignant CNS neoplasms | 65.0 | 32.1 | 0.845 | 17.8 | 13.2 to 19.1 | 13 | 0.109 | 0.071 | 0.65 |
 | Lung cancer | 71.3 | 41.4 | 0.904 | 11.4 | 10.2 to 12.9 | 25 | 0.205 | 0.074 | 0.36 |
-| Ischaemic heart disease | 80.2 | 57.4 | 0.995 | 1.8 | 1.5 to 2.5 | 4 | 0.584 | 0.090 | 0.15 |
-| Cerebrovascular disease | 82.0 | 62.6 | 0.992 | 2.2 | 1.8 to 2.8 | 4 | 0.500 | 0.071 | 0.14 |
-| Dementia | 87.7 | 85.7 | 0.992 | 2.5 | 1.8 to 3.7 | 2 | 1.489 | 0.082 | 0.06 |
+| Ischaemic heart disease | 80.2 | 57.5 | 0.995 | 1.8 | 1.5 to 2.5 | 4 | 0.584 | 0.090 | 0.15 |
+| Cerebrovascular disease | 82.0 | 62.7 | 0.992 | 2.2 | 1.8 to 2.8 | 4 | 0.500 | 0.071 | 0.14 |
+| Dementia | 87.7 | 86.1 | 0.992 | 2.5 | 1.8 to 3.7 | 2 | 1.489 | 0.082 | 0.06 |
 
 Reversed pairs whose rates differ by at least 10% under both references, summed over all nine
 causes: 0.
@@ -164,25 +164,26 @@ True.
 |---|---|---|---|---|---|
 | Perinatal conditions | 26 | 63 553 | 1.1 | 12.9 | 8.2 to 20.8 |
 | Transport accidents | 26 | 181 810 | 49.9 | 25.5 | 16.2 to 40.5 |
-| Intentional self-harm | 26 | 366 401 | 54.2 | 28.3 | 18.8 to 49.1 |
+| Intentional self-harm | 26 | 366 401 | 54.2 | 28.3 | 18.8 to 49.2 |
 | Chronic liver disease | 26 | 456 240 | 63.7 | 36.5 | 24.4 to 57.2 |
 | Malignant CNS neoplasms | 26 | 242 393 | 65.0 | 35.7 | 23.1 to 57.8 |
-| Lung cancer | 26 | 1 839 736 | 71.3 | 44.7 | 27.2 to 65.3 |
-| Ischaemic heart disease | 26 | 3 655 522 | 80.2 | 59.0 | 40.1 to 80.9 |
-| Cerebrovascular disease | 26 | 2 323 028 | 82.0 | 63.9 | 45.6 to 89.9 |
-| Dementia | 26 | 1 298 738 | 87.7 | 85.1 | 59.4 to 111.0 |
+| Lung cancer | 26 | 1 839 736 | 71.3 | 44.7 | 27.2 to 65.4 |
+| Ischaemic heart disease | 26 | 3 655 522 | 80.2 | 59.1 | 40.2 to 80.9 |
+| Cerebrovascular disease | 26 | 2 323 028 | 82.0 | 64.0 | 45.8 to 89.9 |
+| Dementia | 26 | 1 298 738 | 87.7 | 85.3 | 59.4 to 111.0 |
 
 ## A literally common open interval
 
-The GBD 2023 reference is common at every age below 95 years; for the open interval the four
-sub-interval values are averaged with each country-year's distribution of all-cause deaths above
-95. 0.28% of C70 to C72 deaths fall in that interval, and the
-country-year values span 7.860 to 8.074
-years. Replacing them with one fixed value for every country-year, either the schedule at exact
-age 97.5 years (8.136) or the pooled death-weighted mean
-(7.967), changes YLL per death by at most 0.0009 years
-and the age-standardised rate by at most 0.01 per 100 000. Country
-ordering identical under both: True.
+From version 1.6.0 the GBD 2023 reference is literally common: deaths in the open interval
+(95 years and over) receive the schedule's value at exact age 97.5 years (8.136)
+in every country-year. 0.28% of C70 to C72 deaths fall in that interval.
+Up to version 1.5.0 the four sub-interval values were averaged with each country-year's
+distribution of all-cause deaths above 95, giving values of 7.860 to
+8.074 years; that weighting, and a pooled death-weighted mean
+(7.967), are now sensitivity analyses. They change YLL per death by at most
+0.0009 years and the age-standardised rate by at most
+0.01 per 100 000; pairwise orderings that differ between the fixed and
+the country-year weighting: 0.
 
 ## Secondary analysis: life expectancy and lifespan variation
 

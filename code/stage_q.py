@@ -7,12 +7,12 @@ Two questions the earlier stages left open.
    cut. This stage reports rank correlations, the distribution of absolute displacement and
    the number of pairwise country orderings that reverse, none of which requires a cut.
 
-2. The GBD 2023 reference used in the primary analysis is common at every age except the
-   open interval, where the four sub-interval values are averaged with each country-year's
-   own distribution of all-cause deaths above 95 years. The reference is therefore not
-   literally common there. This stage recomputes the comparison with one fixed open-interval
-   value applied to every country-year, under two choices of that value, and reports how far
-   the results move.
+2. From version 1.6.0 the GBD 2023 reference is literally common: every country-year's deaths
+   in the open interval (95 years and over) receive the schedule's value at 97.5 years
+   (engine.OPEN_RULE = "fixed"). Up to version 1.5.0 the four sub-interval values were averaged
+   with each country-year's own distribution of all-cause deaths above 95 years. This stage
+   recomputes the comparison under that country-year weighting and under a pooled weighting,
+   and reports how far the results move from the primary analysis.
 
 Inputs : gbd/tmrlt_gbd2023.csv, hmd_all.csv, eurostat_full.csv, results_countryyear.csv,
          official_reference_country.csv, raw/*_Deaths_5x1.txt
@@ -187,7 +187,9 @@ J["ypd_maxabs_diff_pooled"] = round(float((cty.ypd_pooled - cty.ypd_countryyear)
 J["ypd_maxabs_diff_fixed"] = round(float((cty.ypd_fixed - cty.ypd_countryyear).abs().max()), 4)
 J["asyr_maxabs_diff_pooled"] = round(float((cty.asyr_pooled - cty.asyr_countryyear).abs().max()), 3)
 J["asyr_maxabs_diff_fixed"] = round(float((cty.asyr_fixed - cty.asyr_countryyear).abs().max()), 3)
-for tag in ["pooled", "fixed"]:
+# The primary GBD 2023 rates (official_reference_country.csv) use the fixed open-interval value
+# from version 1.6.0; the country-year weighting used up to version 1.5.0 is the alternative.
+for tag in ["pooled", "fixed", "countryyear"]:
     pct = 100 * (cty["ypd_" + tag] / cty.ypd_nat - 1)
     J["off_pct_mean_" + tag] = round(float(pct.mean()), 1)
     J["off_pct_lo_" + tag] = round(float(pct.min()), 1)
@@ -197,10 +199,19 @@ for tag in ["pooled", "fixed"]:
     J["rank_max_shift_" + tag] = a["max_abs_shift"]
     J["rho_" + tag] = a["spearman_rho"]
     J["tau_" + tag] = a["kendall_tau_b"]
+    if tag == "countryyear":
+        continue
     J["rho_vs_countryyear_" + tag] = round(
         float(stats.spearmanr(cty["asyr_" + tag], cty.asyr_countryyear).statistic), 4)
     J["rank_identical_" + tag] = bool(
         (cty["asyr_" + tag].rank(ascending=False) == cty.asyr_countryyear.rank(ascending=False)).all())
+# pairwise orderings that differ between the primary (fixed) and the country-year weighting
+_f, _c = cty.asyr_fixed.values, cty.asyr_countryyear.values
+_n = len(_f)
+J["pairs_reordered_fixed_vs_countryyear"] = int(sum(
+    np.sign(_f[i] - _f[j]) != np.sign(_c[i] - _c[j]) for i in range(_n) for j in range(i + 1, _n)))
+J["primary_open_rule"] = "fixed"
+J["primary_matches_fixed_maxabs"] = float((cty.asyr_fixed - g.asyr_off).abs().max())
 
 json.dump(J, open("RANKS.json", "w"), indent=1)
 print(RA.to_string(index=False))
