@@ -1,4 +1,4 @@
-# Reference life table choice alters cross-national comparisons of premature mortality: malignant central nervous system neoplasms and eight other causes in Europe
+# Reference life table choice alters cross-national premature mortality comparisons: malignant central nervous system neoplasms and eight comparator causes of death in Europe
 
 Analysis code and derived data for a study of how the choice between national and common
 reference life tables changes age-standardised years-of-life-lost rates and country comparisons

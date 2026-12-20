@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or the derived data, please cite the archived release."
-title: "Reference life table choice alters cross-national comparisons of premature mortality: malignant central nervous system neoplasms and eight other causes in Europe (analysis code)"
+title: "Reference life table choice alters cross-national premature mortality comparisons: malignant central nervous system neoplasms and eight comparator causes of death in Europe (analysis code)"
 abstract: >-
   Analysis code and derived data for a study of how the choice between national and common
   reference life tables changes age-standardised years-of-life-lost rates and country comparisons
